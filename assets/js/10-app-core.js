@@ -402,6 +402,7 @@ function renderScheduleReminders(){
  let upcoming=null;
  for(const ev of events){
   const el=$(ev.key+'ScheduleItem');if(!el)continue;
+  const skipped=isBreakSkipped(r,ev.key);el.hidden=skipped;
   const start=parseTime(ev.time),past=nowMinutes>start+ev.duration;
   el.classList.toggle('is-past',past||ev.done);el.classList.remove('is-next');
   const timeLabel=ev.key==='lunch'?humanTime(ev.time)+'–'+humanTime(settings.lunchEnd||'12:30'):humanTime(ev.time)+' · '+ev.duration+' minutes';
@@ -410,7 +411,7 @@ function renderScheduleReminders(){
  }
  if(upcoming)$(upcoming.key+'ScheduleItem').classList.add('is-next');
  const popup=$('schedulePopup'),dismissed=localStorage.getItem('foss-time-dismissed-reminder-'+todayKey());
- const due=events.find(ev=>!ev.done&&nowMinutes>=parseTime(ev.time)-10&&nowMinutes<parseTime(ev.time)+ev.duration);
+ const due=events.find(ev=>!ev.done&&!isBreakSkipped(r,ev.key)&&nowMinutes>=parseTime(ev.time)-10&&nowMinutes<parseTime(ev.time)+ev.duration);
  if(due&&['in','lunch-end'].includes(state)&&!active15MinuteBreak(r)&&dismissed!==due.key){
   popup.hidden=false;$('schedulePopupTitle').textContent=due.label+' coming up';
   $('schedulePopupText').textContent=nowMinutes<parseTime(due.time)?'Your scheduled time is in '+(parseTime(due.time)-nowMinutes)+' minute(s).':'It is time for your scheduled '+due.label.toLowerCase()+'.';
