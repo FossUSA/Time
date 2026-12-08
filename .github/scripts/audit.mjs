@@ -21,13 +21,17 @@ for (const url of sources.filter((url) => url.startsWith("/assets/js/"))) {
   new vm.Script(read(path), { filename: path });
 }
 
-assert(html.includes("/assets/css/mytime.css?v=1.3.0"), "Versioned app stylesheet is missing.");
+// Asset version comes from the page itself, so a release bump (1.3.0 -> 1.3.1 ...) does not need an audit edit; every versioned asset must share it.
+const assetVersion = (html.match(/\/assets\/css\/mytime\.css\?v=([0-9A-Za-z.\-]+)/) || [])[1];
+assert(assetVersion, "Versioned app stylesheet is missing.");
+const assetVersions = new Set([...html.matchAll(/\/assets\/(?:js|css)\/[^"'?]+\?v=([0-9A-Za-z.\-]+)/g)].map((m) => m[1]));
+assert.equal(assetVersions.size, 1, "All versioned assets must use the same ?v= release: " + [...assetVersions].join(", "));
 assert(existsSync("assets/css/mytime.css"), "Main stylesheet asset is missing.");
 assert(!/<style\b/i.test(html), "Main document should not contain inline CSS.");
 assert(sw.includes("foss-mytime-shell-v14"), "Service worker cache version is not updated.");
 assert(sw.includes("url.pathname.startsWith('/api/')"), "API requests must bypass service-worker caching.");
 assert(sw.includes("cache: 'no-store'"), "API requests must use a fresh network response.");
-assert(html.includes("/assets/js/05-cloud-merge.js?v=1.3.0"), "The punch conflict merger must load before app core.");
+assert(html.includes("/assets/js/05-cloud-merge.js?v=" + assetVersion), "The punch conflict merger must load before app core.");
 assert(read("assets/js/05-cloud-merge.js").includes("mergePunches"), "The punch conflict helper is required.");
 assert(read("assets/js/10-app-core.js").includes("window.MyTimeCloudMerge.mergePunches(base,local,remote)"), "Punch conflicts must use identity-aware three-way merging.");
 assert(read("assets/js/10-app-core.js").includes("await window.myTimeFlushCloudSync()"), "Workday settings must await Cloudflare confirmation.");
