@@ -33,7 +33,7 @@
  window.addEventListener('appinstalled',()=>{installPrompt=null;syncInstallButton()});
  if(installBtn)installBtn.addEventListener('click',async()=>{if(isInstalledApp()){installBtn.hidden=true;return}if(installPrompt){installPrompt.prompt();const choice=await installPrompt.userChoice;installPrompt=null;if(choice?.outcome==='accepted')installBtn.hidden=true;else syncInstallButton()}else{alert('myTIME may already be installed. Open it from your computer’s Start menu or app launcher. To install from this browser, open the browser menu and choose “Install myTIME” or “Apps → Install this site as an app.”');syncInstallButton()}});
  /* Service-worker registration is centralized in the update checker. */
-/* Major-release checker: routine deployments and service-worker refreshes stay silent. */
+/* Release checker: every shipped app change must bump release.json and this embedded release version. */
 (function(){
  const banner=document.getElementById('updateNotice'),button=document.getElementById('applyUpdateBtn');
  if(!banner||!button)return;
@@ -47,15 +47,15 @@
    if(!response.ok)return;
    const release=await response.json();
    if(release?.announcement===true&&release?.version&&release.version!==currentRelease){
-    if(title)title.textContent=release.title||'Major myTIME update available';
-    if(summary)summary.textContent=release.summary||'A major update is ready. Save your changes before updating.';
+    if(title)title.textContent=release.title||'An update is available';
+    if(summary)summary.textContent=release.summary||'A update is ready. Save your changes before updating.';
     banner.classList.add('visible');
    }else banner.classList.remove('visible');
   }catch{/* Optional announcement check must never interrupt timekeeping. */}
   finally{checking=false}
  }
  button.addEventListener('click',async()=>{
-  if(!confirm('Reload myTIME to apply this major update? Make sure your latest changes have been saved first.'))return;
+  if(!confirm('Reload myTIME to apply this update? Make sure your latest changes have been saved first.'))return;
   button.disabled=true;button.textContent='Updating…';
   try{
    if('serviceWorker' in navigator){
