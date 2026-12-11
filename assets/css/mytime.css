@@ -724,3 +724,17 @@ html.mytime-cloud-pending main.shell{visibility:hidden!important;pointer-events:
 .record-save-status[data-state="pending"]{display:block;background:rgba(64,110,180,.09);color:var(--text,#17315f)}
 .record-save-status[data-state="success"]{display:block;background:rgba(35,145,83,.11);color:#17663d}
 .record-save-status[data-state="error"]{display:block;background:rgba(190,50,50,.10);color:#a12b2b}
+
+/* Clear, chronological record editor with explicit start/end meaning. */
+.record-editor-section{grid-column:1/-1;margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface,white)}
+.record-editor-section>h4{margin:0 0 6px;color:var(--brand-blue);font-size:16px}
+.record-editor-section>.sub{margin:0 0 14px;line-height:1.5}
+.record-clock-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.record-activity-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.record-activity-card{min-width:0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg, #f7f8fc)}
+.record-activity-card h5{margin:0 0 12px;color:var(--brand-blue);font-size:15px}
+.record-time-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.record-activity-card .field label{line-height:1.4;min-height:2.4em}
+.record-editor-section .record-paid-time-preview{margin:12px 0 0}
+@media(max-width:900px){.record-activity-grid{grid-template-columns:1fr}.record-clock-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.record-clock-grid,.record-time-pair{grid-template-columns:1fr}.record-editor-section{padding:12px}}

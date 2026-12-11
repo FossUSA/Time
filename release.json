@@ -1,10 +1,11 @@
 {
-  "version": "1.3.1",
+  "version": "1.3.2",
   "announcement": true,
   "title": "An update is available",
-  "summary": "Changes have been made to myTIME. Refresh to load the latest version.",
+  "summary": "The Manage Records editor now clearly separates workday clock punches from the lunch and break log, with numbered steps and explicit start/end labels.",
   "changes": [
-    "myTIME update notices now use the same simple wording for routine app updates",
-    "The release version is checked automatically while the app is open"
+    "Workday clock punches are numbered in chronological order",
+    "Lunch and morning/afternoon break records each have their own clearly labeled start and end times",
+    "Make-up time and notes have their own section"
   ]
 }
