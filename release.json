@@ -1,11 +1,12 @@
 {
-  "version": "1.3.2",
+  "version": "1.3.3",
   "announcement": true,
   "title": "An update is available",
-  "summary": "The Manage Records editor now clearly separates workday clock punches from the lunch and break log, with numbered steps and explicit start/end labels.",
+  "summary": "myTIME now has an independent backup database. If the primary D1 database is unavailable, the app can use the backup database to retrieve and save time records.",
   "changes": [
-    "Workday clock punches are numbered in chronological order",
-    "Lunch and morning/afternoon break records each have their own clearly labeled start and end times",
-    "Make-up time and notes have their own section"
+    "Added an independent Cloudflare D1 backup database",
+    "Mirrors saved records and checks record revisions across both databases",
+    "Uses the backup database when the primary D1 database is unavailable",
+    "Pauses saving if the two databases disagree at the same revision"
   ]
 }
