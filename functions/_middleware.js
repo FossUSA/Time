@@ -70,18 +70,15 @@ function paidMinutes(record, now = Date.now()) {
   return Math.floor(total / 60000);
 }
 async function loadAccount(env, email) {
-  if (!env.MYTIME_DB) throw new Error("myTIME cloud database binding is unavailable.");
-  const row = await env.MYTIME_DB.prepare(
-    "SELECT payload, updated_at FROM mytime_user_data WHERE email = ?",
-  ).bind(email).first();
-  if (!row) return { records: {}, settings: {}, bankEntries: [], updatedAt: null };
-  const payload = JSON.parse(row.payload);
-  return {
-    records: payload.records && typeof payload.records === "object" ? payload.records : {},
-    settings: payload.settings && typeof payload.settings === "object" ? payload.settings : {},
-    bankEntries: Array.isArray(payload.bankEntries) ? payload.bankEntries : [],
-    updatedAt: row.updated_at || null,
-  };
+  const dbs=[env.MYTIME_DB,env.MYTIME_BACKUP_DB].filter(Boolean);
+  if(!dbs.length)throw new Error("myTIME cloud database bindings are unavailable.");
+  const checks=await Promise.all(dbs.map(async db=>{try{return{available:true,row:await db.prepare("SELECT payload,updated_at,revision FROM mytime_user_data WHERE email=?").bind(email).first()}}catch{return{available:false,row:null}}}));
+  if(!checks.some(x=>x.available))throw new Error("Primary and backup myTIME databases are unavailable.");
+  const rows=checks.filter(x=>x.row).map(x=>x.row).sort((a,b)=>Number(b.revision||0)-Number(a.revision||0));
+  if(rows.length>1&&Number(rows[0].revision||0)===Number(rows[1].revision||0)&&rows[0].payload!==rows[1].payload)throw new Error("Primary and backup myTIME databases disagree; read is paused to protect records.");
+  if(!rows.length)return{records:{},settings:{},bankEntries:[],updatedAt:null};
+  const p=JSON.parse(rows[0].payload);
+  return{records:p.records&&typeof p.records==="object"?p.records:{},settings:p.settings&&typeof p.settings==="object"?p.settings:{},bankEntries:Array.isArray(p.bankEntries)?p.bankEntries:[],updatedAt:rows[0].updated_at||null};
 }
 function buildMcpServer(env) {
   function signedInEmail() {
