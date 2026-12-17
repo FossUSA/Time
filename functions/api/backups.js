@@ -30,7 +30,7 @@ export async function onRequestGet({ request, env }) {
     if (!env.MYTIME_BACKUPS || !env.MYTIME_BACKUP_DB) return json({ ok: false, error: "R2 backup storage or backup database binding is unavailable." }, 503);
     const [log, listed] = await Promise.all([
       latestLog(env.MYTIME_BACKUP_DB),
-      env.MYTIME_BACKUPS.list({ prefix: "daily/", limit: 1000 })
+      env.MYTIME_BACKUPS.list({ limit: 1000 })
     ]);
     return json({
       ok: true,
