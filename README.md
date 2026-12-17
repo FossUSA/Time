@@ -6,10 +6,11 @@ FOSS myTIME is FOSS North America's personal time clock, served at **https://tim
 
 - **Cloudflare Access** authenticates FOSS users before the app and its APIs are available.
 - **Cloudflare Pages Functions** provide identity, D1 records, webhook delivery, and MCP routes.
-- **Cloudflare D1** is the authoritative per-account store for punches, lunch/rest-break records, schedules, time-bank entries, and profile preferences.
+- **Cloudflare D1 (`MYTIME_DB`)** is the primary per-account store for punches, lunch/rest-break records, schedules, time-bank entries, and profile preferences.
+- **A separate Cloudflare D1 database (`MYTIME_BACKUP_DB`)** mirrors successful writes and serves as a fallback for reads and writes when the primary is unavailable. The API compares revisions, repairs stale copies when possible, and pauses on same-revision disagreement rather than silently overwriting data.
 - **Browser storage** is a temporary cache/recovery layer only. It is never treated as a confirmed save. The primary status says `Cloud saved` only after D1 acknowledges the write.
 - **The service worker** caches the app shell only. All `/api/*` requests go directly to the network and are never served from Cache Storage.
-- **The optional encrypted backup panel** is a secondary recovery copy. It is independent of automatic D1 saving and cannot change the main D1 save status.
+- **Cloudflare D1 Time Travel** remains the point-in-time recovery option for the primary database. The optional encrypted backup panel is a separate user-managed recovery copy; it is not the automatic failover database.
 - **Make / Power Automate** handle outbound report delivery. They are independent of sign-in and D1 record storage.
 
 ## Repository layout
