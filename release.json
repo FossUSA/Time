@@ -1,13 +1,15 @@
 {
-  "version": "1.3.4",
+  "version": "1.3.5",
   "announcement": true,
-  "title": "Cloud backup protection is now available",
-  "summary": "myTIME now has daily compressed recovery snapshots in a separate Cloudflare R2 bucket, with a manual backup control and backup status in the app.",
+  "title": "Cloud backup reliability improved",
+  "summary": "Improved the R2 backup process, added compressed-object verification, and made backup errors report the failing stage so problems can be diagnosed without risking existing timecard data.",
   "changes": [
     "Created a dedicated foss-mytime-backups R2 bucket",
     "Connected R2 storage in production and preview",
     "Added a daily scheduled backup of both D1 databases",
     "Added a manual backup button and backup status panel",
-    "Added backup history logging to the secondary D1 database"
+    "Added backup history logging to the secondary D1 database",
+    "Improved manual R2 backup reliability and verified each uploaded snapshot",
+    "Added clear backup failure-stage diagnostics"
   ]
 }
