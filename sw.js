@@ -1,4 +1,4 @@
-const CACHE_NAME = 'foss-mytime-shell-v14';
+const CACHE_NAME = 'foss-mytime-shell-v15';
 const SHELL = ['/', '/index.html', '/manifest.json', '/foss-icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
