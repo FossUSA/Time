@@ -29,7 +29,7 @@ export async function onRequest(context){
   const chosen=chooseCanonical(a,b);if(chosen.conflict)return json({ok:false,conflict:true,error:"Primary and backup databases disagree at the same revision. Save is paused to prevent overwriting either copy."},409);
   const existing=chosen.row||null,rev=Number(existing?.revision||0);
   if(expected!==rev)return json({ok:false,conflict:true,error:"Cloud data changed on another computer or the backup has a newer copy. Reload the latest cloud data before continuing.",revision:rev,updatedAt:existing?.updated_at||null},409);
-  if(existing&&stableCloudJson(normalizeCloudPayload(JSON.parse(existing.payload)))===payload)return json({ok:true,unchanged:true,email,updatedAt:existing.updated_at||null,revision:rev,storageMode:chosen.source});
+  if(existing&&stableCloudJson(normalizeCloudPayload(JSON.parse(existing.payload)))===payload)return json({ok:true,unchanged: true,email,updatedAt:existing.updated_at||null,revision:rev,storageMode:chosen.source});
   if(existing&&a.available&&b.available)try{if(chosen.source==="backup")await seed(primaryDb,email,existing);else await seed(backupDb,email,existing)}catch(e){console.error("myTIME replica sync deferred:",String(e?.message||e).slice(0,160))}
   let primarySaved=false;
   if(a.available){try{const x=await write(primaryDb,email,payload,rev);if(Number(x?.meta?.changes||0)!==1)return json({ok:false,conflict:true,error:"Cloud data changed while saving. Reload the latest cloud data before continuing.",revision:rev+1},409);primarySaved=true}catch(e){console.error("myTIME primary write failed; trying backup:",String(e?.message||e).slice(0,160))}}
