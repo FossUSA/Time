@@ -16,3 +16,7 @@ id = "e96ae74f5edd40f1ab066fb57ca64613"
 binding = "MYTIME_BACKUP_DB"
 database_name = "foss-mytime-backup"
 database_id = "2cecddc4-1833-487b-a05e-2d9b428d578f"
+
+[[r2_buckets]]
+binding = "MYTIME_BACKUPS"
+bucket_name = "foss-mytime-backups"

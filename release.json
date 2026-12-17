@@ -1,12 +1,13 @@
 {
-  "version": "1.3.3",
+  "version": "1.3.4",
   "announcement": true,
-  "title": "An update is available",
-  "summary": "myTIME now has an independent backup database. If the primary D1 database is unavailable, the app can use the backup database to retrieve and save time records.",
+  "title": "Cloud backup protection is now available",
+  "summary": "myTIME now has daily compressed recovery snapshots in a separate Cloudflare R2 bucket, with a manual backup control and backup status in the app.",
   "changes": [
-    "Added an independent Cloudflare D1 backup database",
-    "Mirrors saved records and checks record revisions across both databases",
-    "Uses the backup database when the primary D1 database is unavailable",
-    "Pauses saving if the two databases disagree at the same revision"
+    "Created a dedicated foss-mytime-backups R2 bucket",
+    "Connected R2 storage in production and preview",
+    "Added a daily scheduled backup of both D1 databases",
+    "Added a manual backup button and backup status panel",
+    "Added backup history logging to the secondary D1 database"
   ]
 }
