@@ -738,3 +738,7 @@ html.mytime-cloud-pending main.shell{visibility:hidden!important;pointer-events:
 .record-editor-section .record-paid-time-preview{margin:12px 0 0}
 @media(max-width:900px){.record-activity-grid{grid-template-columns:1fr}.record-clock-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.record-clock-grid,.record-time-pair{grid-template-columns:1fr}.record-editor-section{padding:12px}}
+
+
+/* Keep the compact sticky-navigation FOSS mark white in dark mode, matching the full header logo. */
+body.dark-mode .app-tabs-brand img{filter:brightness(0) invert(1)}
