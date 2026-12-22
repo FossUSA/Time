@@ -1,8 +1,8 @@
 {
-  "version": "1.3.7",
+  "version": "1.3.8",
   "announcement": true,
-  "title": "Manually recorded breaks no longer show punch buttons",
-  "summary": "Fixed the dashboard so breaks and lunch marked Taken or Skipped in Manage Records are treated as already completed. Their start buttons no longer appear on the main clock.",
+  "title": "FOSS logo remains white in the compact header",
+  "summary": "Fixed the FOSS logo in the sticky navigation so it turns white in dark mode, matching the main header logo while scrolling.",
   "changes": [
     "Created a dedicated foss-mytime-backups R2 bucket",
     "Connected R2 storage in production and preview",
@@ -12,6 +12,7 @@
     "Improved manual R2 backup reliability and verified each uploaded snapshot",
     "Added clear backup failure-stage diagnostics",
     "Fixed the Update myTIME button flow so the notice clears after the installed app version matches the release.",
-    "Fixed manually recorded Taken lunch and rest breaks so they no longer reappear as punch actions on the dashboard."
+    "Fixed manually recorded Taken lunch and rest breaks so they no longer reappear as punch actions on the dashboard.",
+    "Fixed the compact sticky-navigation FOSS logo color in dark mode to match the white main-header logo."
   ]
 }
