@@ -2,8 +2,9 @@ name: FOSS myTIME independent offsite backup
 
 on:
   schedule:
-    # Run every six hours on GitHub-hosted infrastructure, independent of Cloudflare.
-    - cron: "17 */6 * * *"
+    # Once each weekday at 22:17 UTC (4:17 PM Central in winter, 5:17 PM in summer): inside FOSS business hours,
+    # because Cloudflare is closed to all work from 6 PM to 7:30 AM Central and on weekends.
+    - cron: "17 22 * * 1-5"
   workflow_dispatch:
 
 permissions:
@@ -18,18 +19,32 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - name: Check the backup is set up
+        id: setup
+        env:
+          NEED: ${{ secrets.CF_ACCOUNT_ID != '' && secrets.CF_API_TOKEN != '' && secrets.D1_PRIMARY_DATABASE_ID != '' && secrets.B2_BUCKET != '' && secrets.B2_KEY_ID != '' && secrets.B2_APPLICATION_KEY != '' && secrets.MYTIME_BACKUP_ENCRYPTION_KEY != '' }}
+        run: |
+          if [ "$NEED" = "true" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Offsite backup not set up::Skipped. Add the repository secrets listed in docs (CF_ACCOUNT_ID, CF_API_TOKEN, D1_PRIMARY_DATABASE_ID, D1_BACKUP_DATABASE_ID, B2_ENDPOINT_URL, B2_REGION, B2_BUCKET, B2_KEY_ID, B2_APPLICATION_KEY, MYTIME_BACKUP_ENCRYPTION_KEY) to turn it on."
+          fi
+
       - name: Check out backup runner
+        if: steps.setup.outputs.ready == 'true'
         uses: actions/checkout@v5
 
       - name: Set up Python
+        if: steps.setup.outputs.ready == 'true'
         uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
       - name: Install backup client
+        if: steps.setup.outputs.ready == 'true'
         run: python -m pip install --disable-pip-version-check boto3 requests cryptography
 
       - name: Export, encrypt, upload, and verify both D1 databases
+        if: steps.setup.outputs.ready == 'true'
         env:
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
