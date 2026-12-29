@@ -9,6 +9,16 @@ on:
 
 permissions:
   contents: read
+  id-token: write   # short-lived AWS sign-in (OIDC); no AWS keys are stored
+
+env:
+  # Not secret: where the encrypted copies go and which databases are exported
+  AWS_ROLE_ARN: arn:aws:iam::758171590266:role/foss-mytime-offsite-backup
+  OFFSITE_BUCKET: foss-mytime-offsite-758171590266
+  OFFSITE_REGION: us-east-1
+  CF_ACCOUNT_ID: eeef02d55aec9fa7aae3d74884e0ad2a
+  D1_PRIMARY_DATABASE_ID: 73dde185-64af-40c6-89cd-555125825665
+  D1_BACKUP_DATABASE_ID: 2cecddc4-1833-487b-a05e-2d9b428d578f
 
 concurrency:
   group: mytime-independent-offsite-backup
@@ -22,16 +32,24 @@ jobs:
       - name: Check the backup is set up
         id: setup
         env:
-          NEED: ${{ secrets.CF_ACCOUNT_ID != '' && secrets.CF_API_TOKEN != '' && secrets.D1_PRIMARY_DATABASE_ID != '' && secrets.B2_BUCKET != '' && secrets.B2_KEY_ID != '' && secrets.B2_APPLICATION_KEY != '' && secrets.MYTIME_BACKUP_ENCRYPTION_KEY != '' }}
+          NEED: ${{ secrets.CF_API_TOKEN != '' && secrets.MYTIME_BACKUP_ENCRYPTION_KEY != '' }}
         run: |
           if [ "$NEED" = "true" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::notice title=Offsite backup not set up::Skipped. Add the repository secrets listed in docs (CF_ACCOUNT_ID, CF_API_TOKEN, D1_PRIMARY_DATABASE_ID, D1_BACKUP_DATABASE_ID, B2_ENDPOINT_URL, B2_REGION, B2_BUCKET, B2_KEY_ID, B2_APPLICATION_KEY, MYTIME_BACKUP_ENCRYPTION_KEY) to turn it on."
+            echo "::notice title=Offsite backup not set up::Skipped. Add the repository secrets CF_API_TOKEN (Cloudflare token with D1 read) and MYTIME_BACKUP_ENCRYPTION_KEY (base64 of 32 random bytes) to turn it on."
           fi
 
       - name: Check out backup runner
         if: steps.setup.outputs.ready == 'true'
         uses: actions/checkout@v5
+
+      - name: Sign in to AWS (short-lived, OIDC)
+        if: steps.setup.outputs.ready == 'true'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.OFFSITE_REGION }}
+          role-session-name: mytime-offsite-backup
 
       - name: Set up Python
         if: steps.setup.outputs.ready == 'true'
@@ -46,14 +64,6 @@ jobs:
       - name: Export, encrypt, upload, and verify both D1 databases
         if: steps.setup.outputs.ready == 'true'
         env:
-          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-          D1_PRIMARY_DATABASE_ID: ${{ secrets.D1_PRIMARY_DATABASE_ID }}
-          D1_BACKUP_DATABASE_ID: ${{ secrets.D1_BACKUP_DATABASE_ID }}
-          B2_ENDPOINT_URL: ${{ secrets.B2_ENDPOINT_URL }}
-          B2_REGION: ${{ secrets.B2_REGION }}
-          B2_BUCKET: ${{ secrets.B2_BUCKET }}
-          B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
-          B2_APPLICATION_KEY: ${{ secrets.B2_APPLICATION_KEY }}
           MYTIME_BACKUP_ENCRYPTION_KEY: ${{ secrets.MYTIME_BACKUP_ENCRYPTION_KEY }}
         run: python .github/scripts/offsite_backup.py
