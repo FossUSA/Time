@@ -1,5 +1,5 @@
 export function isAuthorizedFossEmail(value) {
-  return typeof value === "string" && /^[^@\s]+@fossna\.com$/i.test(value.trim());
+  return typeof value === "string" && /^[^@\s]+@fossna\.(?:com|cloud)$/i.test(value.trim());
 }
 
 export async function verifiedAccessEmail(request) {
@@ -29,5 +29,5 @@ export async function verifiedAccessEmail(request) {
   if (!isAuthorizedFossEmail(email)) throw new Error("The signed-in identity is not an authorized @fossna.com account.");
   const forwardedEmail = (request.headers.get("Cf-Access-Authenticated-User-Email") || "").trim().toLowerCase();
   if (forwardedEmail && forwardedEmail !== email) throw new Error("Cloudflare Access identity headers do not match.");
-  return email.endsWith("@fossna.cloud") ? email.replace(/@fossna\\.cloud$/i, "@fossna.com") : email;
+  return email.endsWith("@fossna.cloud") ? email.replace(/@fossna\.cloud$/i, "@fossna.com") : email;
 }
