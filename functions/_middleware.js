@@ -27,7 +27,7 @@ const response = (body, status = 200, headers = {}) => new Response(body, {
 
 function getAccessIdentity(request) {
   const email = (request.headers.get("Cf-Access-Authenticated-User-Email") || "").trim().toLowerCase();
-  return /^[^@\s]+@fossna\.(?:com|cloud)$/.test(email) ? email : null;
+  return /^[^@\s]+@fossna\.(?:com|cloud)$/.test(email) ? (email.endsWith("@fossna.cloud") ? email.replace(/@fossna\.cloud$/, "@fossna.com") : email) : null;
 }
 function normalizeDate(value, fallback) {
   if (!value) return fallback;
@@ -87,7 +87,7 @@ function buildMcpServer(env) {
     if (!/^[^@\s]+@fossna\.(?:com|cloud)$/.test(email)) {
       throw new Error("The OAuth grant does not contain an authorized FOSS account identity.");
     }
-    return email.endsWith("@fossna.cloud") ? email.replace(/@fossna\\.cloud$/, "@fossna.com") : email;
+    return email.endsWith("@fossna.cloud") ? email.replace(/@fossna\.cloud$/, "@fossna.com") : email;
   }
   const server = new McpServer({ name: "FOSS myTIME", version: "1.2.0" });
   server.registerTool(
