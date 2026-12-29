@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent myTIME D1 exports to encrypted Backblaze B2 object storage.
+"""Independent myTIME D1 exports to encrypted object storage (AWS S3 by default, or Backblaze B2).
 
 This runs on GitHub-hosted runners, not Cloudflare. Each D1 database is exported
 through Cloudflare's D1 export API, gzip-compressed, AES-256-GCM encrypted,
@@ -22,22 +22,25 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 ACCOUNT_ID = os.environ["CF_ACCOUNT_ID"]
 API_TOKEN = os.environ["CF_API_TOKEN"]
-BUCKET = os.environ["B2_BUCKET"]
-ENDPOINT = os.environ["B2_ENDPOINT_URL"]
-REGION = os.environ["B2_REGION"]
-KEY_ID = os.environ["B2_KEY_ID"]
-APPLICATION_KEY = os.environ["B2_APPLICATION_KEY"]
+# AWS S3 (credentials come from the GitHub OIDC role, nothing stored) or, if B2_* values are set, Backblaze B2
+BUCKET = os.environ.get("OFFSITE_BUCKET") or os.environ["B2_BUCKET"]
+ENDPOINT = os.environ.get("B2_ENDPOINT_URL") or None
+REGION = os.environ.get("OFFSITE_REGION") or os.environ.get("B2_REGION") or "us-east-1"
+KEY_ID = os.environ.get("B2_KEY_ID") or None
+APPLICATION_KEY = os.environ.get("B2_APPLICATION_KEY") or None
 ENCRYPTION_KEY = base64.b64decode(os.environ["MYTIME_BACKUP_ENCRYPTION_KEY"], validate=True)
 if len(ENCRYPTION_KEY) != 32:
     raise SystemExit("MYTIME_BACKUP_ENCRYPTION_KEY must be base64 for exactly 32 random bytes.")
 
 session = requests.Session()
 session.headers.update({"Authorization": f"Bearer {API_TOKEN}", "Content-Type": "application/json"})
-s3 = boto3.client(
-    "s3", endpoint_url=ENDPOINT, region_name=REGION,
-    aws_access_key_id=KEY_ID, aws_secret_access_key=APPLICATION_KEY,
-    config=Config(signature_version="s3v4", retries={"max_attempts": 5, "mode": "standard"}),
-)
+_s3_args = {"region_name": REGION, "config": Config(signature_version="s3v4", retries={"max_attempts": 5, "mode": "standard"})}
+if ENDPOINT:
+    _s3_args["endpoint_url"] = ENDPOINT
+if KEY_ID and APPLICATION_KEY:
+    _s3_args["aws_access_key_id"] = KEY_ID
+    _s3_args["aws_secret_access_key"] = APPLICATION_KEY
+s3 = boto3.client("s3", **_s3_args)
 
 def export_database(database_id: str, label: str) -> dict:
     url = f"https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}/d1/database/{database_id}/export"
@@ -95,7 +98,7 @@ def export_database(database_id: str, label: str) -> dict:
     )
     head = s3.head_object(Bucket=BUCKET, Key=key)
     if head["ContentLength"] != len(envelope) or head.get("Metadata", {}).get("sha256") != digest:
-        raise RuntimeError(f"{label}: B2 upload verification failed.")
+        raise RuntimeError(f"{label}: offsite upload verification failed.")
 
     return {
         "database": label, "objectKey": key, "bookmark": str(bookmark),
