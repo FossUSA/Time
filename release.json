@@ -1,8 +1,8 @@
 {
-  "version": "1.3.8",
+  "version": "1.3.9",
   "announcement": true,
-  "title": "FOSS logo remains white in the compact header",
-  "summary": "Fixed the FOSS logo in the sticky navigation so it turns white in dark mode, matching the main header logo while scrolling.",
+  "title": "Fixed FOSS account sign-in for both email domains",
+  "summary": "Fixed myTIME authentication so authorized @fossna.com and @fossna.cloud identities are accepted and existing account records remain linked.",
   "changes": [
     "Created a dedicated foss-mytime-backups R2 bucket",
     "Connected R2 storage in production and preview",
@@ -13,6 +13,7 @@
     "Added clear backup failure-stage diagnostics",
     "Fixed the Update myTIME button flow so the notice clears after the installed app version matches the release.",
     "Fixed manually recorded Taken lunch and rest breaks so they no longer reappear as punch actions on the dashboard.",
-    "Fixed the compact sticky-navigation FOSS logo color in dark mode to match the white main-header logo."
+    "Fixed the compact sticky-navigation FOSS logo color in dark mode to match the white main-header logo.",
+    "Fixed myTIME's application-level identity checks to accept both authorized FOSS email domains and map the .cloud alias to the existing .com timecard account."
   ]
 }
